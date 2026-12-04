@@ -52,6 +52,7 @@ CURRENT_ATTR    DB ATTR_NORMAL
 REENTER_MODE    DB 0        ; 1 = pending re-entry overwrite (preserved until Product 1 saved)
 CRLF            DB 0DH, 0AH, '$'
 IN_BUF          DB 7, 0, 7 DUP(0) ; DOS AH=0AH buffer: max 7, len, chars
+ROW_BUF         DB 49 DUP(' '), 0DH, 0AH, '$' ; Single-call inventory row buffer
 
 ; ----------------------------------------------------------------------------
 ; UI BORDERS & SHARED NAVIGATION STRINGS
@@ -128,7 +129,7 @@ HDR_PROD_REG    DB '========================================================', 0
                 DB '========================================================', 0DH, 0AH, '$'
 LBL_PROD_NO     DB 0DH, 0AH, '  PRODUCT                 :  PRODUCT 0$'
 LBL_OF_05       DB ' OF 05', 0DH, 0AH
-                DB '  [B] Back to Main Menu  |  [Q] Exit Application', 0DH, 0AH, '$'
+                DB '  [B+Enter] Back to Menu  |  [Q+Enter] Exit', 0DH, 0AH, '$'
 PRM_OPENING     DB 0DH, 0AH, '  OPENING STOCK (0-100)   :  $'
 PRM_RECEIVED    DB 0DH, 0AH, '  RECEIVED QTY (0-50)     :  $'
 PRM_DISPATCHED  DB 0DH, 0AH, '  DISPATCHED QTY (0-150)  :  $'
@@ -1131,6 +1132,10 @@ IS_CONF_ASK:
     INT 21H
     CMP AL, '0'
     JE  IS_CANCELLED
+    CMP AL, 'b'
+    JE  IS_CANCELLED
+    CMP AL, 'B'
+    JE  IS_CANCELLED
     CMP AL, '9'
     JNE IS_CONF_CHK_OK
     CALL CONFIRM_EXIT
@@ -1174,9 +1179,7 @@ IS_COMMIT_STORE:
 
 IS_CANCELLED:
     MOV REENTER_MODE, 0
-    LEA DX, MSG_CANCELLED
-    CALL DISPLAY_WARNING_MESSAGE
-    CALL WAIT_FOR_KEY
+    JMP IS_EXIT
 
 IS_EXIT:
     POP DI
@@ -1401,8 +1404,38 @@ PPN_PRINT_VAL:
 PRINT_PADDED_NUM ENDP
 
 ; ----------------------------------------------------------------------------
+; WRITE_NUM_TO_BUF
+; Writes unsigned integer AX right-aligned into ROW_BUF ending at [DI].
+; Input:     AX = number (0..65535), DI = rightmost byte offset in ROW_BUF
+; Preserves: AX, BX, DX, DI
+; ----------------------------------------------------------------------------
+WRITE_NUM_TO_BUF PROC
+    PUSH AX
+    PUSH BX
+    PUSH DX
+    PUSH DI
+
+    MOV BX, 10
+WNB_LOOP:
+    XOR DX, DX
+    DIV BX
+    ADD DL, '0'
+    MOV [DI], DL
+    DEC DI
+    CMP AX, 0
+    JNE WNB_LOOP
+
+    POP DI
+    POP DX
+    POP BX
+    POP AX
+    RET
+WRITE_NUM_TO_BUF ENDP
+
+; ----------------------------------------------------------------------------
 ; DISPLAY_PRODUCT_REPORT
 ; Displays aligned table of ENTERED_COUNT committed products + color statuses.
+; Formats each row in ROW_BUF and prints in 1 INT 21H / AH=09H call.
 ; ----------------------------------------------------------------------------
 DISPLAY_PRODUCT_REPORT PROC
     PUSH AX
@@ -1433,50 +1466,56 @@ DPR_LOOP:
     MOV SI, DI
     SHL SI, 1
 
-    ; Col 1: "   0X   " (width 8)
-    MOV CX, 3
-    CALL PRINT_SPACES
-    MOV AL, '0'
-    CALL PRINT_CHAR_ATTR
+    PUSH DI                 ; Save product index
+
+    ; Clear ROW_BUF[0..48] with spaces
+    CLD
+    MOV CX, 49
+    MOV AL, ' '
+    LEA DI, ROW_BUF
+    REP STOSB
+
+    ; Place column separators '|' matching TBL_HDR
+    MOV BYTE PTR ROW_BUF[9], '|'
+    MOV BYTE PTR ROW_BUF[16], '|'
+    MOV BYTE PTR ROW_BUF[27], '|'
+    MOV BYTE PTR ROW_BUF[40], '|'
+
+    ; Col 1: Product "0X" at [3..4]
+    POP DI
+    PUSH DI
     MOV AX, DI
     INC AX
-    CALL DISPLAY_NUMBER
-    MOV CX, 3
-    CALL PRINT_SPACES
+    ADD AL, '0'
+    MOV BYTE PTR ROW_BUF[3], '0'
+    MOV ROW_BUF[4], AL
 
-    LEA DX, TBL_SEP_COL
-    CALL PRINT_COLORED_STRING
-
-    ; Col 2: OPEN (width 4)
+    ; Col 2: OPEN (right-aligned at [14])
     MOV AX, OPENING[SI]
-    MOV CX, 4
-    CALL PRINT_PADDED_NUM
+    LEA DI, ROW_BUF[14]
+    CALL WRITE_NUM_TO_BUF
 
-    LEA DX, TBL_SEP_COL
-    CALL PRINT_COLORED_STRING
-
-    ; Col 3: RECEIVED (width 8)
+    ; Col 3: RECEIVED (right-aligned at [25])
     MOV AX, RECEIVED[SI]
-    MOV CX, 8
-    CALL PRINT_PADDED_NUM
+    LEA DI, ROW_BUF[25]
+    CALL WRITE_NUM_TO_BUF
 
-    LEA DX, TBL_SEP_COL
-    CALL PRINT_COLORED_STRING
-
-    ; Col 4: DISPATCHED (width 10)
+    ; Col 4: DISPATCHED (right-aligned at [38])
     MOV AX, DISPATCHED[SI]
-    MOV CX, 10
-    CALL PRINT_PADDED_NUM
+    LEA DI, ROW_BUF[38]
+    CALL WRITE_NUM_TO_BUF
 
-    LEA DX, TBL_SEP_COL
-    CALL PRINT_COLORED_STRING
-
-    ; Col 5: CLOSING (width 7)
+    ; Col 5: CLOSING (right-aligned at [48])
     MOV AX, CLOSING[SI]
-    MOV CX, 7
-    CALL PRINT_PADDED_NUM
+    LEA DI, ROW_BUF[48]
+    CALL WRITE_NUM_TO_BUF
 
-    CALL PRINT_NEWLINE
+    ; Print entire row in 1 single DOS call
+    LEA DX, ROW_BUF
+    MOV AH, 09H
+    INT 21H
+
+    POP DI                  ; Restore product index
 
     INC DI
     CMP DI, ENTERED_COUNT
