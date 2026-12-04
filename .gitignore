@@ -1,0 +1,36 @@
+# Build & emulator temporary outputs
+*.com
+*.COM
+*.exe
+*.EXE
+*.bin
+*.BIN
+*.obj
+*.OBJ
+*.lst
+*.LST
+*.map
+*.MAP
+*.sym
+*.SYM
+*.list
+*.binf
+*.hw
+*.io
+~*
+*.tmp
+*.bak
+*.swp
+
+# OS & editor caches
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# Exclude Viva preparation files from GitHub
+VIVA.md
+VIVA.pdf
