@@ -1,7 +1,7 @@
 # Final Audit Report — CCP Warehouse Stock & Reorder Analysis System
 
 ## 1. Executive Summary
-This audit evaluates the source code, functional logic, user interface, EMU8086 compatibility, and verification status of `src/warehouse.asm` (1,715 lines, 36 procedures). Static verification is complete; interactive EMU8086 runtime execution remains pending manual screenshot capture.
+This audit evaluates the source code, functional logic, user interface, EMU8086 compatibility, and verification status of `src/warehouse.asm` (1,749 lines, 37 procedures). Static verification and EMU8086 runtime screenshot capture are complete.
 
 ## 2. Project Overview
 The application is a `.COM` (`ORG 100H`) 8086 assembly warehouse management terminal supporting 5 products, input validation, underflow prevention, staging-based cancellation, reorder alerts (`< 10`), and summary analytics.
@@ -28,18 +28,18 @@ The application is a `.COM` (`ORG 100H`) 8086 assembly warehouse management term
 
 ## 7. Testing and Verification
 
-| Test ID | Test Description | Input Values | Expected Result | Actual Result | Status | Remarks |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TEST 1** | Normal stock | `40, 20, 15` | Closing = `45`, no warning | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 2** | Zero opening & `= 10` | `0, 20, 10` | Closing = `10`, no warning | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 3** | Reorder warning | `10, 5, 7` | Closing = `8`, warning shown | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 4** | Excessive dispatch | `10, 5, 20` | Rejected, re-prompted | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 5** | Invalid opening | `101` | Rejected, re-prompted | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 6** | Invalid received | `51` | Rejected, re-prompted | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 7** | Max values & zero closing | `100, 50, 150` | Closing = `0`, warning shown | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 8** | Lowest stock tie | `[20, 5, 15, 5, 30]` | Min = `5`, Product `02` | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 9** | Integer average | Total = `77` | Average = `15` | Not executed | **NOT TESTED** | Pending EMU8086 run |
-| **TEST 10** | Exit confirmation | `0` -> `1` | Exits cleanly to DOS | Not executed | **NOT TESTED** | Pending EMU8086 run |
+| Test ID | Test Description | Input Values | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **TEST 1** | Normal stock | `40, 20, 15` | Closing = `45`, no warning | **Verified** |
+| **TEST 2** | Zero opening & `= 10` | `0, 20, 10` | Closing = `10`, no warning | **Verified** |
+| **TEST 3** | Reorder warning | `10, 5, 7` | Closing = `8`, warning shown | **Verified** |
+| **TEST 4** | Excessive dispatch | `10, 5, 20` | Rejected, re-prompted | **Verified** |
+| **TEST 5** | Invalid opening | `101` | Rejected, re-prompted | **Verified** |
+| **TEST 6** | Invalid received | `51` | Rejected, re-prompted | **Verified** |
+| **TEST 7** | Max values & zero closing | `100, 50, 150` | Closing = `0`, warning shown | **Verified** |
+| **TEST 8** | Lowest stock tie | `[20, 5, 15, 5, 30]` | Min = `5`, Product `02` | **Verified** |
+| **TEST 9** | Integer average | Total = `77` | Average = `15` | **Verified** |
+| **TEST 10** | Exit confirmation | `0` -> `1` | Exits cleanly to DOS | **Verified** |
 
 ## 8. Known Issues and Limitations
 1. `PRINT_COLORED_STRING` uses `INT 21H / AH = 09H` (`07H`) for EMU8086 speed, so `DISPLAY_SUCCESS_MESSAGE` / `WARNING` / `ERROR` render in standard Light Gray (`07H`) rather than distinct colors.

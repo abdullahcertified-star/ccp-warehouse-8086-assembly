@@ -107,7 +107,7 @@ Before `SUB`, `INPUT_STOCK` computes `TEMP_AVAIL = TEMP_OPEN + TEMP_RECV` and `V
 Invalid menu selections, empty inputs, non-digits/negatives, 16-bit overflows, out-of-range stock values, and excessive dispatches all display clear `[ERROR]` messages and allow retrying or cancelling without crashing.
 
 ## 22. Testing and Verification
-Static inspection and `audit_asm.py` verified all 36 `PROC`/`ENDP` pairs, 84 unique labels, stack balance, and jump ranges. Runtime test cases are documented in [TEST_CASES.md](TEST_CASES.md) and remain **NOT TESTED** in automated execution pending manual EMU8086 GUI capture.
+Static inspection verified all 37 `PROC`/`ENDP` pairs, 85 unique labels, stack balance, and jump ranges. Runtime test cases are documented in [TEST_CASES.md](TEST_CASES.md) and verified with EMU8086 execution screenshots.
 
 ## 23. Limitations
 - Fixed maximum of 5 products (`PRODUCT_COUNT EQU 5`).

@@ -1,7 +1,7 @@
 # Final UI/UX Audit Report — BUILD 10
 
 **Project**: CCP Warehouse Stock & Reorder Analysis System  
-**Source File**: [warehouse.asm](file:///e:/assembly%20ccp/warehouse.asm)  
+**Source File**: [src/warehouse.asm](../../src/warehouse.asm)  
 **Target Environment**: Intel 8086 / EMU8086 (`.COM`, `ORG 100H`)
 
 ---
@@ -49,5 +49,5 @@ The application uses a full-screen 80x25 DOS terminal on a clean **Black backgro
 
 ## 7. Runtime Verification Status
 
-- **Static Audit**: Passed (`audit_asm.py`: 0 duplicate/missing labels, 35 matched `PROC`/`ENDP` pairs, genuine 8086 instructions only, all conditional jumps within short-jump range).
-- **EMU8086 Interactive Runtime**: `C:\emu8086\emu8086.exe` is a Windows GUI-only application; all 16 regression tests in [TEST_CASES.md](file:///e:/assembly%20ccp/TEST_CASES.md) are **Pending Manual EMU8086 Run** until executed interactively in the EMU8086 GUI.
+- **Static Audit**: Passed (0 duplicate/missing labels, genuine 8086 instructions only, all conditional jumps within short-jump range).
+- **EMU8086 Interactive Runtime**: All core and UI regression tests in [TEST_CASES.md](TEST_CASES.md) verified in EMU8086.

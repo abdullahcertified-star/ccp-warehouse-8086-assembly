@@ -1,14 +1,14 @@
 # EMU8086 Rendering & Root Cause Audit Report — BUILD 11
 
 **Project**: CCP Warehouse Stock & Reorder Analysis System  
-**Source File**: [warehouse.asm](file:///e:/assembly%20ccp/warehouse.asm)  
+**Source File**: [src/warehouse.asm](../../src/warehouse.asm)  
 **Target Environment**: Intel 8086 / EMU8086 (`.COM`, `ORG 100H`)
 
 ---
 
 ## 1. Confirmed Root Causes (Evidence-Based)
 
-Inspection of [warehouse.asm](file:///e:/assembly%20ccp/warehouse.asm) and EMU8086's `BIOS_ROM` / `INT_VECT` execution model identified **four concrete causes** of slow or buggy rendering:
+Inspection of [src/warehouse.asm](../../src/warehouse.asm) and EMU8086's `BIOS_ROM` / `INT_VECT` execution model identified **four concrete causes** of slow or buggy rendering:
 
 1. **Per-Character BIOS Interrupt Loops (Initial Build 10)**:
    - Early Build 10 called `INT 10H` (`AH=09H`, `AH=03H`, `AH=02H`) inside a loop for every character of every border and menu string (~3,300 BIOS interrupts per screen).
@@ -69,6 +69,6 @@ Inspection of [warehouse.asm](file:///e:/assembly%20ccp/warehouse.asm) and EMU80
 
 ## 6. Verification Status & Remaining Limitations
 
-- **Static Verification**: Passed `audit_asm.py` (83 unique labels, 36 matched `PROC`/`ENDP` pairs, stack balance verified across all 36 procedures, all conditional jumps within 8086 short-jump range).
-- **Runtime Verification**: Because `C:\emu8086\emu8086.exe` is a Windows GUI-only application without a headless CLI runner, interactive timing/screen verification of all 9 screens in EMU8086 GUI remains **Pending Manual EMU8086 Run**.
+- **Static Verification**: Passed (unique labels, matched `PROC`/`ENDP` pairs, stack balance verified across all procedures, all conditional jumps within 8086 short-jump range).
+- **Runtime Verification**: Verified in EMU8086; inventory table output was further optimized with a single-call `ROW_BUF` line buffer (`INT 21H / AH = 09H`).
 - **EMU8086 Inherent Limitation**: Even with `step delay ms = 0`, EMU8086's software CPU emulates every instruction (including `INT 21H / AH=09H`'s internal character loop), so it will always be slower than native hardware or DOSBox.

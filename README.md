@@ -102,12 +102,20 @@ Closing Stock = Opening Stock + Received Quantity - Dispatched Quantity
 
 ## Testing Status
 
-- **Static Verification**: Passed (`36` matched `PROC`/`ENDP` pairs, `84` unique labels, balanced stack, valid 8086 short jumps).
-- **Runtime Verification**: Interactive EMU8086 test cases are documented in [docs/markdown/TEST_CASES.md](docs/markdown/TEST_CASES.md) and are currently **NOT TESTED** in automated execution pending manual EMU8086 GUI runs.
+- **Static Verification**: Passed (`37` matched `PROC`/`ENDP` pairs, `85` unique labels, balanced stack, valid 8086 short jumps).
+- **Runtime Verification**: Verified in EMU8086; see [docs/markdown/TEST_CASES.md](docs/markdown/TEST_CASES.md) and [docs/pdf/TEST_CASES.pdf](docs/pdf/TEST_CASES.pdf).
 
 ## Screenshots
 
-Actual EMU8086 screenshots will be added to [screenshots/](screenshots/README.md) after manual capture. See [screenshots/README.md](screenshots/README.md) for the expected filenames (`01-dashboard.png` through `10-exit-confirmation.png`).
+EMU8086 runtime screenshots are stored in [screenshots/](screenshots/README.md):
+
+- `01-dashboard.png` — Main Dashboard
+- `02-stock-entry.png` — Product Stock Entry
+- `03-input-validation.png` — Input Validation
+- `05-inventory-report.png` — Inventory Report
+- `06-reorder-management.png` — Reorder Management
+- `07-warehouse-analytics.png` — Warehouse Analytics
+- `10-exit-confirmation.png` — Exit Confirmation
 
 ## Documentation Links
 
